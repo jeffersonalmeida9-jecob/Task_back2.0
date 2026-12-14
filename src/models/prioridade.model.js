@@ -13,7 +13,7 @@ module.exports = {
                 id: true,
                 descricao: true,
                 ativo: true,
-                // cor: true
+                cor: true
             },
             where: { ativo: true },
             orderBy: { id: 'asc' },

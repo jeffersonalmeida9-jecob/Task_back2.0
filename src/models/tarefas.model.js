@@ -6,44 +6,38 @@ const prisma = require('../database/prisma')
 const formatarTarefa = require('../utils/formatarTarefa')
 
 const incluirNomes = {
-    projetos: { select: { nome: true}},
-    usuarios: { select: { nome: true}},
-    prioridade: { select: { descricao: true } },
+    projetos: { select: { nome: true } },
+    usuarios: { select: { nome: true } },
+    prioridade: { select: { descricao: true, cor: true } },
+}
+
+
+const tarefaJoin = {
+  prioridade: { select: { descricao: true, cor: true } },
+  projetos: { select: { nome: true } },
+  usuarios: { select: { nome: true } }
 }
 
 module.exports = {
-    listar: async () => {
-      const result = await prisma.tarefas.findMany({
-        select: {
-          id: true,
-          texto: true,
-          coluna: true,
-          usuario_id: true,
-          projeto_id: true,
-          prioridade_id: true,
-          concluida_em: true,
-          iniciada_em: true,
-          ordem: true,
-          prioridade: {
-            select: {
-              descricao: true,
-              // cor: true 
-            }
-          },
-          projetos: {
-            select: {
-              nome: true
-            }
-          },
-          usuarios: {
-            select: {
-              nome: true
-            }
-          }
-        }
-        });
-    
-      return result;
+  listar: async () => {
+
+    const result = await prisma.tarefas.findMany({
+      select: {
+        id: true,
+        texto: true,
+        coluna: true,
+        usuario_id: true,
+        projeto_id: true,
+        prioridade_id: true,
+        concluida_em: true,
+        iniciada_em: true,
+        ordem: true,
+        ...tarefaJoin
+      },
+      orderBy: { id: 'asc' }
+    });
+
+    return result.map(formatarTarefa);
     },
 
 
